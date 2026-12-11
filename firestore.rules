@@ -1,0 +1,379 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Primitives
+    // ---------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmailUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Strict Owner Gate: Verified Owner Phone OTP (+919505244584) OR Verified Owner Google Account
+    function isOwnerPhone() {
+      return isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider == 'phone' &&
+        request.auth.token.phone_number == '+919505244584';
+    }
+
+    function isOwnerGoogle() {
+      return isVerifiedEmailUser() && (
+        request.auth.token.email == 'yashmugada29@gmail.com' ||
+        request.auth.token.email == 'pivotglobal29@gmail.com'
+      );
+    }
+
+    function isOwnerAdmin() {
+      return isOwnerPhone() || isOwnerGoogle();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSegment(val) {
+      return val is string && val in [
+        'Retail Kirana',
+        'Hospital & Clinic',
+        'Hotel & Restaurant',
+        'Distributor',
+        'Office & School',
+        'Household'
+      ];
+    }
+
+    function isValidPreferredProduct(val) {
+      return val is string && val in [
+        'Pine White Phenyl',
+        'Power Blue Toilet Cleaner',
+        'Black Disinfectant Phenyl',
+        'Citrus Floral Floor Cleaner',
+        'Mixed Bulk Supply'
+      ];
+    }
+
+    function isValidPaymentTerms(val) {
+      return val is string && val in [
+        'Cash / UPI',
+        '15-Day Credit',
+        '30-Day Credit',
+        'Advance'
+      ];
+    }
+
+    function isValidProductCategory(val) {
+      return val is string && val in [
+        'White Phenyl',
+        'Toilet Cleaner',
+        'Black Phenyl',
+        'Floor Cleaner'
+      ];
+    }
+
+    function isValidPackSize(val) {
+      return val is string && val in ['500ml', '1L', '5L', '20L'];
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'name',
+        'businessName',
+        'segment',
+        'phone',
+        'city',
+        'preferredProduct',
+        'reorderCycleDays',
+        'paymentTerms',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'name',
+        'businessName',
+        'segment',
+        'phone',
+        'city',
+        'preferredProduct',
+        'reorderCycleDays',
+        'paymentTerms',
+        'status',
+        'notes',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160 &&
+      isValidSegment(data.segment) &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\-\\s()]+$') &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+      isValidPreferredProduct(data.preferredProduct) &&
+      data.reorderCycleDays is int && data.reorderCycleDays >= 7 && data.reorderCycleDays <= 180 &&
+      isValidPaymentTerms(data.paymentTerms) &&
+      data.status is string && data.status in ['active', 'paused', 'archived'] &&
+      (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'customerId',
+        'customerName',
+        'customerSegment',
+        'productName',
+        'category',
+        'packSize',
+        'quantity',
+        'litersTotal',
+        'unitPrice',
+        'totalAmount',
+        'orderDate',
+        'paymentStatus',
+        'deliveryStatus',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'customerId',
+        'customerName',
+        'customerSegment',
+        'productName',
+        'category',
+        'packSize',
+        'quantity',
+        'litersTotal',
+        'unitPrice',
+        'totalAmount',
+        'orderDate',
+        'paymentStatus',
+        'deliveryStatus',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      isValidId(data.customerId) &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160 &&
+      isValidSegment(data.customerSegment) &&
+      data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+      isValidProductCategory(data.category) &&
+      isValidPackSize(data.packSize) &&
+      data.quantity is int && data.quantity >= 1 && data.quantity <= 10000 &&
+      data.litersTotal is number && data.litersTotal >= 0.5 && data.litersTotal <= 200000 &&
+      data.unitPrice is number && data.unitPrice >= 1 && data.unitPrice <= 100000 &&
+      data.totalAmount is number && data.totalAmount >= 1 && data.totalAmount <= 50000000 &&
+      data.orderDate is string && data.orderDate.size() == 10 && data.orderDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.paymentStatus is string && data.paymentStatus in ['Paid', 'Pending', 'Partial'] &&
+      data.deliveryStatus is string && data.deliveryStatus in ['Pending', 'Dispatched', 'Delivered', 'Cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'ownerId',
+        'contactName',
+        'businessName',
+        'phone',
+        'city',
+        'productInterest',
+        'estimatedLiters',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId',
+        'contactName',
+        'businessName',
+        'phone',
+        'city',
+        'productInterest',
+        'estimatedLiters',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120 &&
+      data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160 &&
+      data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 20 && data.phone.matches('^[0-9+\\-\\s()]+$') &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+      data.productInterest is string && data.productInterest.size() >= 1 && data.productInterest.size() <= 240 &&
+      data.estimatedLiters is number && data.estimatedLiters >= 1 && data.estimatedLiters <= 100000 &&
+      data.status is string && data.status in ['New', 'Contacted', 'Converted', 'Closed'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data) {
+      return data.keys().hasAll(['ownerId', 'seededSampleData', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'seededSampleData', 'updatedAt']) &&
+        isValidId(data.ownerId) &&
+        data.seededSampleData is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /customers/{customerId} — STRICTLY OWNER ONLY
+    // ---------------------------------------------------------
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && isOwnerAdmin();
+
+      allow list: if isOwnerAdmin();
+
+      allow create: if isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        isOwnerAdmin() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(customerId) &&
+        isValidCustomer(incoming()) &&
+        isOwnerAdmin() &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'businessName',
+            'segment',
+            'phone',
+            'city',
+            'preferredProduct',
+            'reorderCycleDays',
+            'paymentTerms',
+            'notes',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(customerId) && isOwnerAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /orders/{orderId} — STRICTLY OWNER ONLY
+    // ---------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isOwnerAdmin();
+
+      allow list: if isOwnerAdmin();
+
+      allow create: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        isOwnerAdmin() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/customers/$(incoming().customerId));
+
+      allow update: if isValidId(orderId) &&
+        isValidOrder(incoming()) &&
+        isOwnerAdmin() &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().customerId == existing().customerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'paymentStatus', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(orderId) && isOwnerAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /inquiries/{inquiryId}
+    // Buyers can submit inquiries; ONLY Owner can list/manage all leads
+    // ---------------------------------------------------------
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && (
+        isOwnerAdmin() ||
+        (isVerifiedEmailUser() && existing().ownerId == request.auth.uid)
+      );
+
+      allow list: if isOwnerAdmin();
+
+      allow create: if (isVerifiedEmailUser() || isOwnerAdmin()) &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        isOwnerAdmin() &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(inquiryId) && isOwnerAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /userSettings/{userId} — STRICTLY OWNER ONLY
+    // ---------------------------------------------------------
+    match /userSettings/{userId} {
+      allow get: if isValidId(userId) &&
+        isOwnerAdmin() &&
+        request.auth.uid == userId;
+
+      allow create: if isValidId(userId) &&
+        isValidUserSettings(incoming()) &&
+        isOwnerAdmin() &&
+        request.auth.uid == userId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isValidUserSettings(incoming()) &&
+        isOwnerAdmin() &&
+        request.auth.uid == userId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seededSampleData', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /admins/{adminUid} — Unconditionally locked
+    // ---------------------------------------------------------
+    match /admins/{adminUid} {
+      allow read, write: if false;
+    }
+  }
+}

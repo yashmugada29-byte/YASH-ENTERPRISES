@@ -1,0 +1,356 @@
+{
+  "entities": {
+    "Customer": {
+      "title": "Customer",
+      "description": "A wholesale, institutional, or retail customer of Yash Enterprises tracked for digital customer analysis.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner who manages this customer record."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Primary contact person name."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Shop, hospital, hotel, distributor, or household name."
+        },
+        "segment": {
+          "type": "string",
+          "enum": [
+            "Retail Kirana",
+            "Hospital & Clinic",
+            "Hotel & Restaurant",
+            "Distributor",
+            "Office & School",
+            "Household"
+          ],
+          "description": "Customer business segment."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]+$",
+          "description": "Customer contact phone number."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "City or delivery locality."
+        },
+        "preferredProduct": {
+          "type": "string",
+          "enum": [
+            "Pine White Phenyl",
+            "Power Blue Toilet Cleaner",
+            "Black Disinfectant Phenyl",
+            "Citrus Floral Floor Cleaner",
+            "Mixed Bulk Supply"
+          ],
+          "description": "Primary formulation purchased by this customer."
+        },
+        "reorderCycleDays": {
+          "type": "integer",
+          "description": "Expected days between repeat purchases (7 to 180)."
+        },
+        "paymentTerms": {
+          "type": "string",
+          "enum": ["Cash / UPI", "15-Day Credit", "30-Day Credit", "Advance"],
+          "description": "Agreed payment terms."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "archived"],
+          "description": "Lifecycle status of the customer account."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional account notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of customer creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "businessName",
+        "segment",
+        "phone",
+        "city",
+        "preferredProduct",
+        "reorderCycleDays",
+        "paymentTerms",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A recorded sales order for phenyl, toilet cleaner, or floor cleaner tied to an existing Yash Enterprises customer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID of the associated customer in /customers."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Denormalized business or contact name for ledger display."
+        },
+        "customerSegment": {
+          "type": "string",
+          "enum": [
+            "Retail Kirana",
+            "Hospital & Clinic",
+            "Hotel & Restaurant",
+            "Distributor",
+            "Office & School",
+            "Household"
+          ],
+          "description": "Denormalized segment for fast analytics aggregation."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the Yash Enterprises product ordered."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["White Phenyl", "Toilet Cleaner", "Black Phenyl", "Floor Cleaner"],
+          "description": "Core product line."
+        },
+        "packSize": {
+          "type": "string",
+          "enum": ["500ml", "1L", "5L", "20L"],
+          "description": "Container pack size."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Number of units ordered (1 to 10000)."
+        },
+        "litersTotal": {
+          "type": "number",
+          "description": "Total liquid volume in liters (0.5 to 200000)."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Unit price in INR (1 to 100000)."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total order value in INR (1 to 50000000)."
+        },
+        "orderDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO calendar date YYYY-MM-DD of the order."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Paid", "Pending", "Partial"],
+          "description": "Payment collection status."
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["Pending", "Dispatched", "Delivered", "Cancelled"],
+          "description": "Fulfillment lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "customerId",
+        "customerName",
+        "customerSegment",
+        "productName",
+        "category",
+        "packSize",
+        "quantity",
+        "litersTotal",
+        "unitPrice",
+        "totalAmount",
+        "orderDate",
+        "paymentStatus",
+        "deliveryStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WholesaleInquiry": {
+      "title": "WholesaleInquiry",
+      "description": "A wholesale quote or bulk supply request captured from the Yash Enterprises storefront.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the submitter/owner."
+        },
+        "contactName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of buyer requesting quote."
+        },
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Buyer business or institution name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]+$",
+          "description": "Buyer phone number."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Delivery city."
+        },
+        "productInterest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Requested product summary."
+        },
+        "estimatedLiters": {
+          "type": "number",
+          "description": "Estimated monthly volume in liters (1 to 100000)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Converted", "Closed"],
+          "description": "Lead workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of inquiry submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "contactName",
+        "businessName",
+        "phone",
+        "city",
+        "productInterest",
+        "estimatedLiters",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user workspace preferences and one-time sample data sentinel.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seededSampleData": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "seededSampleData", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Read-only admin marker document provisioned server-side.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": ["enabled"]
+    }
+  },
+  "firestore": {
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Private customer CRM and digital analytics profiles scoped by ownerId."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Sales orders linked to customerId and scoped by ownerId."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/WholesaleInquiry" },
+      "description": "Wholesale bulk quote inquiries scoped by ownerId and accessible to admin."
+    },
+    "/userSettings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user workspace settings and demo-seeding sentinel."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted admin role registry (client writes forbidden)."
+    }
+  }
+}

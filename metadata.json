@@ -1,0 +1,6 @@
+{
+  "name": "Yash Enterprises — Hygiene Products & Customer Analytics",
+  "description": "Official storefront and digital customer analytics platform for Yash Enterprises, manufacturer and supplier of pine phenyl, black phenyl, and power toilet cleaners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

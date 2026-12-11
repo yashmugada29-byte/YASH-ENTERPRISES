@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root,
+:root[data-theme="emerald"] {
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-soft: rgba(15, 118, 110, 0.1);
+  --brand-soft-hover: rgba(15, 118, 110, 0.16);
+  --brand-text: #0f766e;
+}
+
+.dark[data-theme="emerald"] {
+  --brand: #0d9488;
+  --brand-hover: #0f766e;
+  --brand-soft: rgba(20, 184, 166, 0.16);
+  --brand-soft-hover: rgba(20, 184, 166, 0.24);
+  --brand-text: #2dd4bf;
+}
+
+:root[data-theme="cobalt"] {
+  --brand: #0b4f8a;
+  --brand-hover: #093e6d;
+  --brand-soft: rgba(11, 79, 138, 0.1);
+  --brand-soft-hover: rgba(11, 79, 138, 0.16);
+  --brand-text: #0b4f8a;
+}
+
+.dark[data-theme="cobalt"] {
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-soft: rgba(59, 130, 246, 0.18);
+  --brand-soft-hover: rgba(59, 130, 246, 0.26);
+  --brand-text: #60a5fa;
+}
+
+:root[data-theme="indigo"] {
+  --brand: #3730a3;
+  --brand-hover: #312e81;
+  --brand-soft: rgba(55, 48, 163, 0.1);
+  --brand-soft-hover: rgba(55, 48, 163, 0.16);
+  --brand-text: #3730a3;
+}
+
+.dark[data-theme="indigo"] {
+  --brand: #4f46e5;
+  --brand-hover: #4338ca;
+  --brand-soft: rgba(99, 102, 241, 0.18);
+  --brand-soft-hover: rgba(99, 102, 241, 0.26);
+  --brand-text: #818cf8;
+}
+
+:root[data-theme="teal"] {
+  --brand: #0369a1;
+  --brand-hover: #075985;
+  --brand-soft: rgba(3, 105, 161, 0.1);
+  --brand-soft-hover: rgba(3, 105, 161, 0.16);
+  --brand-text: #0369a1;
+}
+
+.dark[data-theme="teal"] {
+  --brand: #0284c7;
+  --brand-hover: #0369a1;
+  --brand-soft: rgba(14, 165, 233, 0.18);
+  --brand-soft-hover: rgba(14, 165, 233, 0.26);
+  --brand-text: #38bdf8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-brand {
+  background-color: var(--brand);
+}
+.hover\:bg-brand-hover:hover {
+  background-color: var(--brand-hover);
+}
+.bg-brand-soft {
+  background-color: var(--brand-soft);
+}
+.hover\:bg-brand-soft-hover:hover {
+  background-color: var(--brand-soft-hover);
+}
+.text-brand {
+  color: var(--brand-text);
+}
+.focus\:border-brand:focus {
+  border-color: var(--brand);
+}
